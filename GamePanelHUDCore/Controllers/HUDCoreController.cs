@@ -1,14 +1,14 @@
-﻿using UnityEngine;
-#if !UNITY_EDITOR
+﻿using System;
 using GamePanelHUDCore.Models;
-
-#endif
+using UnityEngine;
 
 namespace GamePanelHUDCore.Controllers
 {
     public class HUDCoreController : MonoBehaviour
     {
-#if !UNITY_EDITOR
+        public HUDCoreController(IntPtr ptr) : base(ptr)
+        {
+        }
 
         public void Update()
         {
@@ -23,7 +23,10 @@ namespace GamePanelHUDCore.Controllers
             //All HUD display 
             else if (hudCoreModel.HasPlayer)
             {
-                allHUDSw = hudCoreModel.YourEftBattleUIScreen.gameObject.activeSelf;
+                //The player exists before the battle screen is shown for the first time
+                var battleUIScreen = hudCoreModel.YourEftBattleUIScreen;
+
+                allHUDSw = battleUIScreen != null && battleUIScreen.gameObject.activeSelf;
             }
             else
             {
@@ -34,7 +37,5 @@ namespace GamePanelHUDCore.Controllers
 
             hudCoreModel.UpdateManger.Update();
         }
-
-#endif
     }
 }

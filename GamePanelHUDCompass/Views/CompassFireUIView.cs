@@ -1,21 +1,22 @@
-﻿using UnityEngine;
-using UnityEngine.UI;
-#if !UNITY_EDITOR
-using KmyTarkovUtils;
+using System;
+using GamePanelHUDCompass.Models;
 using GamePanelHUDCore.Models;
 using GamePanelHUDCore.Utils;
-using GamePanelHUDCompass.Models;
+using Il2CppInterop.Runtime.Attributes;
+using Il2CppInterop.Runtime.InteropTypes.Fields;
+using KmyTarkovUtils;
+using UnityEngine;
+using UnityEngine.UI;
 using SettingsModel = GamePanelHUDCompass.Models.SettingsModel;
-
-#endif
 
 namespace GamePanelHUDCompass.Views
 {
-    public class CompassFireUIView : MonoBehaviour
-#if !UNITY_EDITOR
-        , IUpdate
-#endif
+    public class CompassFireUIView : MonoBehaviour, KmyTarkovUtils.IUpdate
     {
+        public CompassFireUIView(IntPtr ptr) : base(ptr)
+        {
+        }
+
         public bool active;
 
         public bool isBoss;
@@ -36,17 +37,17 @@ namespace GamePanelHUDCompass.Views
 
         public Vector2 outlineSizeDelta;
 
-        [SerializeField] private Image realOutline;
+        [Il2CppFieldName(nameof(realOutline))] private Il2CppReferenceField<Image> realOutline;
 
-        [SerializeField] private Image virtualLeftOutline;
+        [Il2CppFieldName(nameof(virtualLeftOutline))] private Il2CppReferenceField<Image> virtualLeftOutline;
 
-        [SerializeField] private Image virtualRightOutline;
+        [Il2CppFieldName(nameof(virtualRightOutline))] private Il2CppReferenceField<Image> virtualRightOutline;
 
-        [SerializeField] private Image realRed;
+        [Il2CppFieldName(nameof(realRed))] private Il2CppReferenceField<Image> realRed;
 
-        [SerializeField] private Image virtualLeftRed;
+        [Il2CppFieldName(nameof(virtualLeftRed))] private Il2CppReferenceField<Image> virtualLeftRed;
 
-        [SerializeField] private Image virtualRightRed;
+        [Il2CppFieldName(nameof(virtualRightRed))] private Il2CppReferenceField<Image> virtualRightRed;
 
         private Animator _animatorFire;
 
@@ -72,21 +73,19 @@ namespace GamePanelHUDCompass.Views
 
         private float FireXRight => FireX + 8 * 360;
 
-#if !UNITY_EDITOR
-
         private void Awake()
         {
             _animatorFire = GetComponent<Animator>();
 
             _rectTransform = GetComponent<RectTransform>();
 
-            _realOutlineRect = realOutline.GetComponent<RectTransform>();
-            _virtualLeftOutlineRect = virtualLeftOutline.GetComponent<RectTransform>();
-            _virtualRightOutlineRect = virtualRightOutline.GetComponent<RectTransform>();
+            _realOutlineRect = realOutline.Value.GetComponent<RectTransform>();
+            _virtualLeftOutlineRect = virtualLeftOutline.Value.GetComponent<RectTransform>();
+            _virtualRightOutlineRect = virtualRightOutline.Value.GetComponent<RectTransform>();
 
-            _realRedRect = realRed.GetComponent<RectTransform>();
-            _virtualLeftRedRect = virtualLeftRed.GetComponent<RectTransform>();
-            _virtualRightRedRect = virtualRightRed.GetComponent<RectTransform>();
+            _realRedRect = realRed.Value.GetComponent<RectTransform>();
+            _virtualLeftRedRect = virtualLeftRed.Value.GetComponent<RectTransform>();
+            _virtualRightRedRect = virtualRightRed.Value.GetComponent<RectTransform>();
         }
 
         private void Start()
@@ -99,13 +98,13 @@ namespace GamePanelHUDCompass.Views
             _virtualLeftRedRect.sizeDelta = fireSizeDelta;
             _virtualRightRedRect.sizeDelta = fireSizeDelta;
 
-            realOutline.color = outlineColor;
-            virtualLeftOutline.color = outlineColor;
-            virtualRightOutline.color = outlineColor;
+            realOutline.Value.color = outlineColor;
+            virtualLeftOutline.Value.color = outlineColor;
+            virtualRightOutline.Value.color = outlineColor;
 
-            realRed.color = fireColor;
-            virtualLeftRed.color = fireColor;
-            virtualRightRed.color = fireColor;
+            realRed.Value.color = fireColor;
+            virtualLeftRed.Value.color = fireColor;
+            virtualRightRed.Value.color = fireColor;
 
             HUDCoreModel.Instance.UpdateManger.Register(this);
         }
@@ -171,21 +170,16 @@ namespace GamePanelHUDCompass.Views
             return Vector3.Dot(lhs, right) < 0;
         }
 
-#endif
         // ReSharper disable once UnusedMember.Local
         private void ToDestroy()
         {
             CompassFireHUDView.Remove(who);
         }
 
-#if !UNITY_EDITOR
-
         public void Destroy()
         {
             HUDCoreModel.Instance.UpdateManger.Remove(this);
             Destroy(gameObject);
         }
-
-#endif
     }
 }

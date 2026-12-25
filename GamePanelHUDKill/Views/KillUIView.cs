@@ -1,21 +1,22 @@
-﻿using TMPro;
-using UnityEngine;
-#if !UNITY_EDITOR
+using System;
 using System.Collections;
-using KmyTarkovUtils;
 using GamePanelHUDCore.Models;
 using GamePanelHUDCore.Utils;
+using Il2CppInterop.Runtime.Attributes;
+using Il2CppInterop.Runtime.InteropTypes.Fields;
+using KmyTarkovUtils;
+using TMPro;
+using UnityEngine;
 using SettingsModel = GamePanelHUDKill.Models.SettingsModel;
-
-#endif
 
 namespace GamePanelHUDKill.Views
 {
-    public class KillUIView : MonoBehaviour
-#if !UNITY_EDITOR
-        , IUpdate
-#endif
+    public class KillUIView : MonoBehaviour, KmyTarkovUtils.IUpdate
     {
+        public KillUIView(IntPtr ptr) : base(ptr)
+        {
+        }
+
         public bool active;
 
         public bool isKillInfo;
@@ -36,13 +37,11 @@ namespace GamePanelHUDKill.Views
 
         public KillUIView after;
 
-        [SerializeField] private TMP_Text textValue;
+        [Il2CppFieldName(nameof(textValue))] private Il2CppReferenceField<TMP_Text> textValue;
 
-        [SerializeField] private TMP_Text xpValue;
+        [Il2CppFieldName(nameof(xpValue))] private Il2CppReferenceField<TMP_Text> xpValue;
 
         private Animator _animatorKillUI;
-
-#if !UNITY_EDITOR
 
         private void Awake()
         {
@@ -51,10 +50,12 @@ namespace GamePanelHUDKill.Views
 
         private void Start()
         {
-            textValue.fontStyle = textFontStyles;
+            textValue.Value.fontStyle = textFontStyles;
 
             if (hasXp)
             {
+                var xpValue = this.xpValue.Value;
+
                 xpValue.fontStyle = SettingsModel.Instance.KeyKillXpStyles.Value;
                 xpValue.color = xpColor;
                 xpValue.text = xp.ToString();
@@ -86,9 +87,12 @@ namespace GamePanelHUDKill.Views
             canDestroy = false;
         }
 
+        [HideFromIl2Cpp]
         private IEnumerator TextPlay()
         {
             var settingsModel = SettingsModel.Instance;
+
+            var textValue = this.textValue.Value;
 
             textValue.text = text;
 
@@ -162,13 +166,9 @@ namespace GamePanelHUDKill.Views
             }
         }
 
-#endif
-
         // ReSharper disable once UnusedMember.Local
         private void Destroy()
         {
-#if !UNITY_EDITOR
-
             if (after != null)
             {
                 after.canDestroy = true;
@@ -177,8 +177,6 @@ namespace GamePanelHUDKill.Views
             KillHUDView.HasInfoMinus();
             HUDCoreModel.Instance.UpdateManger.Remove(this);
             Destroy(gameObject);
-
-#endif
         }
     }
 }

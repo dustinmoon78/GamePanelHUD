@@ -1,46 +1,93 @@
-﻿#if !UNITY_EDITOR
+#if !UNITY_EDITOR
 
+using Comfort.Common;
 using EFT;
+using EFT.Ballistics;
+using EFT.HealthSystem;
 using GamePanelHUDCore.Models;
-using static KmyTarkovApi.EFTHelpers;
+using UnityEngine;
 
 namespace GamePanelHUDHit
 {
     public partial class GamePanelHUDHitPlugin
     {
-        private static void CoopApplyShot(Player __instance, DamageInfoStruct damageInfo, EBodyPart bodyPartType,
-            EBodyPartColliderType colliderType)
+        private static readonly EBodyPart[] BodyParts =
         {
-            if ((Player)damageInfo.Player?.iPlayer != HUDCoreModel.Instance.YourPlayer)
+            EBodyPart.Head, EBodyPart.Chest, EBodyPart.Stomach, EBodyPart.LeftArm, EBodyPart.RightArm,
+            EBodyPart.LeftLeg, EBodyPart.RightLeg
+        };
+
+        /// <summary>
+        ///     The result is null if the target was already dead
+        /// </summary>
+        private static void CoopApplyShot(Player __instance, DamageInfo damageInfo, EBodyPart bodyPartType,
+            PlayerHitInfo __result)
+        {
+            if (__result == null)
                 return;
 
-            //Clone HealthController to do local compute
-            var store = _HealthControllerHelper.ObservedCoopStore(
-                (NetworkHealthControllerAbstractClass)__instance.HealthController);
-            var inventoryController = __instance.InventoryController;
-            var skillManager = __instance.Skills;
-            var coopHealthController = _HealthControllerHelper.CoopHealthControllerCreate(store, __instance,
-                inventoryController, skillManager, __instance.IsAI);
+            if ((damageInfo.Player?.iPlayer as Player) != HUDCoreModel.Instance.YourPlayer)
+                return;
 
-            var damage = damageInfo.Damage;
+            BaseApplyDamageInfo(damageInfo, bodyPartType,
+                !IsLethal(__instance.HealthController, bodyPartType, damageInfo.Damage));
+        }
 
-            coopHealthController.DoWoundRelapse(damage, bodyPartType);
+        /// <summary>
+        ///     Observed players only get their new health from the network later, so this computes whether the damage
+        ///     kills, by the rules of ActiveHealthController.ApplyDamage. Don't apply it to a copy of the health
+        ///     controller instead, Fika's sends every change over the network
+        /// </summary>
+        private static bool IsLethal(IHealthController healthController, EBodyPart bodyPart, float damage)
+        {
+            //The target can't take damage
+            if (healthController.DamageCoeff <= 0f)
+                return false;
 
-            damageInfo.BleedBlock = _PlayerHelper.CoopGetBleedBlock(__instance, colliderType);
+            var current = healthController.GetBodyPartHealth(bodyPart).Current;
 
-            var didBodyDamage =
-                _HealthControllerHelper.CoopApplyDamage(coopHealthController, bodyPartType, damage, damageInfo);
+            if (damage >= current && (bodyPart == EBodyPart.Head || bodyPart == EBodyPart.Chest))
+                return true;
 
-            damageInfo.DidBodyDamage = didBodyDamage;
+            var overDamage = Mathf.Max(0f, damage - current);
 
-            coopHealthController.BluntContusion(bodyPartType, 0);
-
-            if (didBodyDamage >= float.Epsilon)
+            var otherMaximum = 0f;
+            foreach (var otherPart in BodyParts)
             {
-                coopHealthController.TryApplySideEffects(damageInfo, bodyPartType, out _);
+                if (IsOtherPart(otherPart))
+                {
+                    otherMaximum += healthController.GetBodyPartHealth(otherPart).Maximum;
+                }
             }
 
-            BaseApplyDamageInfo(damageInfo, bodyPartType, coopHealthController);
+            var globalConfiguration = Singleton<GlobalConfiguration>.Instance;
+
+            overDamage *= globalConfiguration.OverDamageFactor[bodyPart];
+
+            var remaining = Mathf.Max(0f, current - damage);
+            foreach (var otherPart in BodyParts)
+            {
+                if (!IsOtherPart(otherPart))
+                    continue;
+
+                var health = healthController.GetBodyPartHealth(otherPart);
+
+                var left = health.Current - overDamage * health.Maximum / otherMaximum *
+                    globalConfiguration.Health.ProfileHealthSettings.BodyPartsSettings[otherPart]
+                        .OverDamageReceivedMultiplier;
+
+                if (left <= 0f && (otherPart == EBodyPart.Head || otherPart == EBodyPart.Chest))
+                    return true;
+
+                remaining += Mathf.Max(0f, left);
+            }
+
+            return remaining <= 0f;
+
+            bool IsOtherPart(EBodyPart part)
+            {
+                return part != bodyPart && !healthController.IsBodyPartDestroyed(part);
+            }
         }
     }
 }

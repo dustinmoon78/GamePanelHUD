@@ -1,33 +1,31 @@
-﻿using System;
-using UnityEngine;
-#if !UNITY_EDITOR
-using KmyTarkovUtils;
+using System;
 using GamePanelHUDCore.Models;
 using GamePanelHUDHit.Models;
+using Il2CppInterop.Runtime.Attributes;
+using Il2CppInterop.Runtime.InteropTypes.Fields;
+using KmyTarkovUtils;
+using UnityEngine;
 using SettingsModel = GamePanelHUDHit.Models.SettingsModel;
-
-#endif
 
 namespace GamePanelHUDHit.Views
 {
-    public class HitHUDView : MonoBehaviour
-#if !UNITY_EDITOR
-        , IUpdate
-#endif
+    public class HitHUDView : MonoBehaviour, KmyTarkovUtils.IUpdate
     {
-        [SerializeField] private HitUIView hitUIView;
+        public HitHUDView(IntPtr ptr) : base(ptr)
+        {
+        }
+
+        [Il2CppFieldName(nameof(hitUIView))] private Il2CppReferenceField<HitUIView> hitUIView;
 
         private HitUIView _testHitUIView;
 
         private CanvasGroup _hitGroup;
 
-#if !UNITY_EDITOR
-
         private void Awake()
         {
-            _testHitUIView = Instantiate(hitUIView, transform);
+            _testHitUIView = Instantiate(hitUIView.Value, transform);
 
-            _hitGroup = hitUIView.GetComponent<CanvasGroup>();
+            _hitGroup = hitUIView.Value.GetComponent<CanvasGroup>();
 
             HitHUDModel.Instance.ShowHit = ShowHit;
         }
@@ -41,7 +39,7 @@ namespace GamePanelHUDHit.Views
         {
             _hitGroup.alpha = HitHUDModel.Instance.HitHUDSw ? 1 : 0;
 
-            HitSet(hitUIView);
+            HitSet(hitUIView.Value);
             HitSet(_testHitUIView);
         }
 
@@ -76,8 +74,11 @@ namespace GamePanelHUDHit.Views
             hitUIView.armorDamageStyles = settingsModel.KeyHitArmorDamageStyles.Value;
         }
 
+        [HideFromIl2Cpp]
         private void ShowHit(HitModel hitModel)
         {
+            var hitUIView = this.hitUIView.Value;
+
             var hitHUDModel = HitHUDModel.Instance;
             var settingsModel = SettingsModel.Instance;
 
@@ -149,7 +150,5 @@ namespace GamePanelHUDHit.Views
 
             hitUIView.HitTrigger(isHead, hitModel, direction);
         }
-
-#endif
     }
 }

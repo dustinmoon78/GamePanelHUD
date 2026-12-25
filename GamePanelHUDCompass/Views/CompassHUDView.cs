@@ -1,32 +1,31 @@
-﻿using UnityEngine;
-#if !UNITY_EDITOR
-using KmyTarkovUtils;
-using GamePanelHUDCore.Models;
+using System;
 using GamePanelHUDCompass.Models;
+using GamePanelHUDCore.Models;
+using Il2CppInterop.Runtime.Attributes;
+using Il2CppInterop.Runtime.InteropTypes.Fields;
+using KmyTarkovUtils;
+using UnityEngine;
 using SettingsModel = GamePanelHUDCompass.Models.SettingsModel;
-
-#endif
 
 namespace GamePanelHUDCompass.Views
 {
-    public class CompassHUDView : MonoBehaviour
-#if !UNITY_EDITOR
-        , IUpdate
-#endif
+    public class CompassHUDView : MonoBehaviour, KmyTarkovUtils.IUpdate
     {
-        [SerializeField] private CompassUIView compassUIView;
+        public CompassHUDView(IntPtr ptr) : base(ptr)
+        {
+        }
+
+        [Il2CppFieldName(nameof(compassUIView))] private Il2CppReferenceField<CompassUIView> compassUIView;
 
         private RectTransform _rectTransform;
 
         private CanvasGroup _compassGroup;
 
-#if !UNITY_EDITOR
-
         private void Awake()
         {
             _rectTransform = GetComponent<RectTransform>();
 
-            _compassGroup = compassUIView.GetComponent<CanvasGroup>();
+            _compassGroup = compassUIView.Value.GetComponent<CanvasGroup>();
         }
 
         private void Start()
@@ -36,6 +35,8 @@ namespace GamePanelHUDCompass.Views
 
         public void CustomUpdate()
         {
+            var compassUIView = this.compassUIView.Value;
+
             var compassHUDModel = CompassHUDModel.Instance;
             var settingsModel = SettingsModel.Instance;
 
@@ -63,7 +64,5 @@ namespace GamePanelHUDCompass.Views
             compassUIView.directionStyles = settingsModel.KeyDirectionStyles.Value;
             compassUIView.angleStyles = settingsModel.KeyAngleStyles.Value;
         }
-
-#endif
     }
 }

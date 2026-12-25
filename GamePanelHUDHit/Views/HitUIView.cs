@@ -1,22 +1,22 @@
-﻿using System;
-using TMPro;
-using UnityEngine;
-using UnityEngine.UI;
-#if !UNITY_EDITOR
-using KmyTarkovUtils;
+using System;
 using GamePanelHUDCore.Models;
 using GamePanelHUDCore.Utils;
 using GamePanelHUDHit.Models;
-
-#endif
+using Il2CppInterop.Runtime.Attributes;
+using Il2CppInterop.Runtime.InteropTypes.Fields;
+using KmyTarkovUtils;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
 
 namespace GamePanelHUDHit.Views
 {
-    public class HitUIView : MonoBehaviour
-#if !UNITY_EDITOR
-        , IUpdate
-#endif
+    public class HitUIView : MonoBehaviour, KmyTarkovUtils.IUpdate
     {
+        public HitUIView(IntPtr ptr) : base(ptr)
+        {
+        }
+
         public bool damageHUDSw;
 
         public bool hasArmorHit;
@@ -85,47 +85,45 @@ namespace GamePanelHUDHit.Views
 
         private Transform _armorTransform;
 
-        [SerializeField] private TMP_Text hpValue;
+        [Il2CppFieldName(nameof(hpValue))] private Il2CppReferenceField<TMP_Text> hpValue;
 
-        [SerializeField] private TMP_Text armorValue;
+        [Il2CppFieldName(nameof(armorValue))] private Il2CppReferenceField<TMP_Text> armorValue;
 
-        [SerializeField] private Image leftUp;
+        [Il2CppFieldName(nameof(leftUp))] private Il2CppReferenceField<Image> leftUp;
 
-        [SerializeField] private Image leftDown;
+        [Il2CppFieldName(nameof(leftDown))] private Il2CppReferenceField<Image> leftDown;
 
-        [SerializeField] private Image rightUp;
+        [Il2CppFieldName(nameof(rightUp))] private Il2CppReferenceField<Image> rightUp;
 
-        [SerializeField] private Image rightDown;
+        [Il2CppFieldName(nameof(rightDown))] private Il2CppReferenceField<Image> rightDown;
 
-        [SerializeField] private Image leftUpHead;
+        [Il2CppFieldName(nameof(leftUpHead))] private Il2CppReferenceField<Image> leftUpHead;
 
-        [SerializeField] private Image leftDownHead;
+        [Il2CppFieldName(nameof(leftDownHead))] private Il2CppReferenceField<Image> leftDownHead;
 
-        [SerializeField] private Image rightUpHead;
+        [Il2CppFieldName(nameof(rightUpHead))] private Il2CppReferenceField<Image> rightUpHead;
 
-        [SerializeField] private Image rightDownHead;
+        [Il2CppFieldName(nameof(rightDownHead))] private Il2CppReferenceField<Image> rightDownHead;
 
         private Animator _animatorHitUI;
-
-#if !UNITY_EDITOR
 
         private void Awake()
         {
             _animatorHitUI = GetComponent<Animator>();
 
-            var parent = hpValue.transform.parent;
+            var parent = hpValue.Value.transform.parent;
             _hpTransform = parent;
-            _armorTransform = armorValue.transform.parent;
+            _armorTransform = armorValue.Value.transform.parent;
 
-            _leftUpRect = leftUp.GetComponent<RectTransform>();
-            _leftDownRect = leftDown.GetComponent<RectTransform>();
-            _rightUpRect = rightUp.GetComponent<RectTransform>();
-            _rightDownRect = rightDown.GetComponent<RectTransform>();
+            _leftUpRect = leftUp.Value.GetComponent<RectTransform>();
+            _leftDownRect = leftDown.Value.GetComponent<RectTransform>();
+            _rightUpRect = rightUp.Value.GetComponent<RectTransform>();
+            _rightDownRect = rightDown.Value.GetComponent<RectTransform>();
 
-            _leftUpHeadRect = leftUpHead.GetComponent<RectTransform>();
-            _leftDownHeadRect = leftDownHead.GetComponent<RectTransform>();
-            _rightUpHeadRect = rightUpHead.GetComponent<RectTransform>();
-            _rightDownHeadRect = rightDownHead.GetComponent<RectTransform>();
+            _leftUpHeadRect = leftUpHead.Value.GetComponent<RectTransform>();
+            _leftDownHeadRect = leftDownHead.Value.GetComponent<RectTransform>();
+            _rightUpHeadRect = rightUpHead.Value.GetComponent<RectTransform>();
+            _rightDownHeadRect = rightDownHead.Value.GetComponent<RectTransform>();
 
             _damageValueRect = parent.parent.GetComponent<RectTransform>();
         }
@@ -137,6 +135,9 @@ namespace GamePanelHUDHit.Views
 
         public void CustomUpdate()
         {
+            var hpValue = this.hpValue.Value;
+            var armorValue = this.armorValue.Value;
+
             var leftUpPos = new Vector2(-hitAnchoredPosition.x, hitAnchoredPosition.y);
             var leftDownPos = new Vector2(-hitAnchoredPosition.x, -hitAnchoredPosition.y);
             var rightUpPos = hitAnchoredPosition;
@@ -208,6 +209,7 @@ namespace GamePanelHUDHit.Views
             _animatorHitUI.SetFloat(AnimatorHash.DeadSpeed, deadSpeed);
         }
 
+        [HideFromIl2Cpp]
         internal void HitTrigger(bool isHead, HitModel hitModel,
             HitModel.Direction direction)
         {
@@ -252,31 +254,29 @@ namespace GamePanelHUDHit.Views
 
         private void HitHead(bool sw)
         {
-            leftUpHead.gameObject.SetActive(sw);
-            leftDownHead.gameObject.SetActive(sw);
-            leftUpHead.gameObject.SetActive(sw);
-            rightUpHead.gameObject.SetActive(sw);
-            rightDownHead.gameObject.SetActive(sw);
+            leftUpHead.Value.gameObject.SetActive(sw);
+            leftDownHead.Value.gameObject.SetActive(sw);
+            leftUpHead.Value.gameObject.SetActive(sw);
+            rightUpHead.Value.gameObject.SetActive(sw);
+            rightDownHead.Value.gameObject.SetActive(sw);
         }
 
         private void HitColor(Color color)
         {
-            leftUp.color = color;
-            leftDown.color = color;
-            rightUp.color = color;
-            rightDown.color = color;
+            leftUp.Value.color = color;
+            leftDown.Value.color = color;
+            rightUp.Value.color = color;
+            rightDown.Value.color = color;
 
-            leftUpHead.color = color;
-            leftDownHead.color = color;
-            rightUpHead.color = color;
-            rightDownHead.color = color;
+            leftUpHead.Value.color = color;
+            leftDownHead.Value.color = color;
+            rightUpHead.Value.color = color;
+            rightDownHead.Value.color = color;
         }
 
         public void HitDeadTrigger()
         {
             _animatorHitUI.SetTrigger(AnimatorHash.ActiveDead);
         }
-
-#endif
     }
 }

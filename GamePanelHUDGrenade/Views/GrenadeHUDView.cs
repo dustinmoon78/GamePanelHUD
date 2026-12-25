@@ -1,28 +1,26 @@
-﻿using UnityEngine;
-#if !UNITY_EDITOR
-using SettingsModel = GamePanelHUDGrenade.Models.SettingsModel;
-using KmyTarkovUtils;
+using System;
 using GamePanelHUDCore.Models;
 using GamePanelHUDGrenade.Models;
-
-#endif
+using Il2CppInterop.Runtime.Attributes;
+using Il2CppInterop.Runtime.InteropTypes.Fields;
+using UnityEngine;
+using SettingsModel = GamePanelHUDGrenade.Models.SettingsModel;
 
 namespace GamePanelHUDGrenade.Views
 {
-    public class GrenadeHUDView : MonoBehaviour
-#if !UNITY_EDITOR
-        , IUpdate
-#endif
+    public class GrenadeHUDView : MonoBehaviour, KmyTarkovUtils.IUpdate
     {
-        [SerializeField] private GrenadeUIView fragUIView;
+        public GrenadeHUDView(IntPtr ptr) : base(ptr)
+        {
+        }
 
-        [SerializeField] private GrenadeUIView stunUIView;
+        [Il2CppFieldName(nameof(fragUIView))] private Il2CppReferenceField<GrenadeUIView> fragUIView;
 
-        [SerializeField] private GrenadeUIView smokeUIView;
+        [Il2CppFieldName(nameof(stunUIView))] private Il2CppReferenceField<GrenadeUIView> stunUIView;
+
+        [Il2CppFieldName(nameof(smokeUIView))] private Il2CppReferenceField<GrenadeUIView> smokeUIView;
 
         private RectTransform _rectTransform;
-
-#if !UNITY_EDITOR
 
         private void Awake()
         {
@@ -38,6 +36,10 @@ namespace GamePanelHUDGrenade.Views
         {
             var settingsModel = SettingsModel.Instance;
             var grenadeHUDModel = GrenadeHUDModel.Instance;
+
+            var fragUIView = this.fragUIView.Value;
+            var stunUIView = this.stunUIView.Value;
+            var smokeUIView = this.smokeUIView.Value;
 
             //Set RectTransform anchoredPosition and localScale
             _rectTransform.anchoredPosition = settingsModel.KeyAnchoredPosition.Value;
@@ -86,7 +88,5 @@ namespace GamePanelHUDGrenade.Views
 
             #endregion
         }
-
-#endif
     }
 }

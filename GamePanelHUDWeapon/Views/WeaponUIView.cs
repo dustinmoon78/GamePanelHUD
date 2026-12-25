@@ -1,19 +1,20 @@
-﻿using TMPro;
-using UnityEngine;
-#if !UNITY_EDITOR
-using KmyTarkovUtils;
+using System;
 using GamePanelHUDCore.Models;
 using GamePanelHUDCore.Utils;
-
-#endif
+using Il2CppInterop.Runtime.Attributes;
+using Il2CppInterop.Runtime.InteropTypes.Fields;
+using KmyTarkovUtils;
+using TMPro;
+using UnityEngine;
 
 namespace GamePanelHUDWeapon.Views
 {
-    public class WeaponUIView : MonoBehaviour
-#if !UNITY_EDITOR
-        , IUpdate
-#endif
+    public class WeaponUIView : MonoBehaviour, KmyTarkovUtils.IUpdate
     {
+        public WeaponUIView(IntPtr ptr) : base(ptr)
+        {
+        }
+
         public bool weaponNameAlways;
 
         public bool ammoTypeHUDSw;
@@ -74,23 +75,23 @@ namespace GamePanelHUDWeapon.Views
 
         public FontStyles fireModeStyles;
 
-        [SerializeField] private TMP_Text zerosValue;
+        [Il2CppFieldName(nameof(zerosValue))] private Il2CppReferenceField<TMP_Text> zerosValue;
 
-        [SerializeField] private TMP_Text currentValue;
+        [Il2CppFieldName(nameof(currentValue))] private Il2CppReferenceField<TMP_Text> currentValue;
 
-        [SerializeField] private TMP_Text maxSignValue;
+        [Il2CppFieldName(nameof(maxSignValue))] private Il2CppReferenceField<TMP_Text> maxSignValue;
 
-        [SerializeField] private TMP_Text maxValue;
+        [Il2CppFieldName(nameof(maxValue))] private Il2CppReferenceField<TMP_Text> maxValue;
 
-        [SerializeField] private TMP_Text patronSignValue;
+        [Il2CppFieldName(nameof(patronSignValue))] private Il2CppReferenceField<TMP_Text> patronSignValue;
 
-        [SerializeField] private TMP_Text patronValue;
+        [Il2CppFieldName(nameof(patronValue))] private Il2CppReferenceField<TMP_Text> patronValue;
 
-        [SerializeField] private TMP_Text weaponNameValue;
+        [Il2CppFieldName(nameof(weaponNameValue))] private Il2CppReferenceField<TMP_Text> weaponNameValue;
 
-        [SerializeField] private TMP_Text ammoTypeValue;
+        [Il2CppFieldName(nameof(ammoTypeValue))] private Il2CppReferenceField<TMP_Text> ammoTypeValue;
 
-        [SerializeField] private TMP_Text fireModeValue;
+        [Il2CppFieldName(nameof(fireModeValue))] private Il2CppReferenceField<TMP_Text> fireModeValue;
 
         private Animator _animatorWeaponName;
 
@@ -100,15 +101,13 @@ namespace GamePanelHUDWeapon.Views
 
         private Transform _fireModePanelTransform;
 
-#if !UNITY_EDITOR
-
         private void Awake()
         {
-            _animatorWeaponName = weaponNameValue.transform.parent.GetComponent<Animator>();
-            _animatorCurrent = currentValue.GetComponent<Animator>();
+            _animatorWeaponName = weaponNameValue.Value.transform.parent.GetComponent<Animator>();
+            _animatorCurrent = currentValue.Value.GetComponent<Animator>();
 
-            _patronPanelTransform = patronValue.transform.parent;
-            _fireModePanelTransform = fireModeValue.transform.parent;
+            _patronPanelTransform = patronValue.Value.transform.parent;
+            _fireModePanelTransform = fireModeValue.Value.transform.parent;
         }
 
         private void Start()
@@ -128,6 +127,16 @@ namespace GamePanelHUDWeapon.Views
 
         public void CustomUpdate()
         {
+            var zerosValue = this.zerosValue.Value;
+            var currentValue = this.currentValue.Value;
+            var maxSignValue = this.maxSignValue.Value;
+            var maxValue = this.maxValue.Value;
+            var patronSignValue = this.patronSignValue.Value;
+            var patronValue = this.patronValue.Value;
+            var weaponNameValue = this.weaponNameValue.Value;
+            var ammoTypeValue = this.ammoTypeValue.Value;
+            var fireModeValue = this.fireModeValue.Value;
+
             //Set Current float and color and Style to String
             Color currentValueColor;
             if (current != 0 && (normalized > warningRate10 && maximum <= 10 ||
@@ -209,7 +218,5 @@ namespace GamePanelHUDWeapon.Views
 
             weaponIsTrigger = false;
         }
-
-#endif
     }
 }

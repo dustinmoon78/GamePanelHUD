@@ -1,0 +1,53 @@
+<Project>
+  <!--
+    Packs the mod after every build of the solution: kmyuhkyuk-GamePanelHUD.zip next to GamePanelHUD.sln,
+    ready to extract into the SPT folder.
+
+    The other projects build into bin\<Configuration>\ in this layout (see SPT5.props), it is zipped as it is:
+
+      BepInEx\plugins\GamePanelHUD\
+        core\GamePanelHUDCore.dll
+        GamePanelHUDCompass.dll and the other five modules
+        bundles\*.bundle              from Build\bundles
+        localized\<module>\*.json     from Build\localized
+  -->
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <SkipCopyBuildProduct>true</SkipCopyBuildProduct>
+    <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+
+    <ModOutputDir>$(MSBuildProjectDirectory)\..\bin\$(Configuration)\</ModOutputDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\GamePanelHUDCore\GamePanelHUDCore.csproj" ReferenceOutputAssembly="false" Private="false" OutputItemType="CoreDll" />
+    <ProjectReference Include="..\GamePanelHUDCompass\GamePanelHUDCompass.csproj" ReferenceOutputAssembly="false" Private="false" />
+    <ProjectReference Include="..\GamePanelHUDGrenade\GamePanelHUDGrenade.csproj" ReferenceOutputAssembly="false" Private="false" />
+    <ProjectReference Include="..\GamePanelHUDHealth\GamePanelHUDHealth.csproj" ReferenceOutputAssembly="false" Private="false" />
+    <ProjectReference Include="..\GamePanelHUDHit\GamePanelHUDHit.csproj" ReferenceOutputAssembly="false" Private="false" />
+    <ProjectReference Include="..\GamePanelHUDKill\GamePanelHUDKill.csproj" ReferenceOutputAssembly="false" Private="false" />
+    <ProjectReference Include="..\GamePanelHUDWeapon\GamePanelHUDWeapon.csproj" ReferenceOutputAssembly="false" Private="false" />
+  </ItemGroup>
+
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+
+  <!-- This project has no code of its own -->
+  <Target Name="CoreCompile" />
+
+  <Target Name="PackageZip" AfterTargets="Build">
+    <GetAssemblyIdentity AssemblyFiles="@(CoreDll)">
+      <Output TaskParameter="Assemblies" ItemName="CoreIdentity" />
+    </GetAssemblyIdentity>
+    <PropertyGroup>
+      <ModVersion>%(CoreIdentity.Version)</ModVersion>
+      <ModVersion>$([System.Version]::Parse('$(ModVersion)').ToString(3))</ModVersion>
+      <ZipOutputFile>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\kmyuhkyuk-GamePanelHUD.zip'))</ZipOutputFile>
+    </PropertyGroup>
+    <ZipDirectory SourceDirectory="$(ModOutputDir)" DestinationFile="$(ZipOutputFile)" Overwrite="true" />
+    <Message Importance="high" Text="Packaged $(ZipOutputFile)" />
+  </Target>
+</Project>

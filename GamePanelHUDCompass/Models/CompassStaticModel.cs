@@ -9,7 +9,7 @@ namespace GamePanelHUDCompass.Models
     {
         public HashSet<MongoID> EquipmentAndQuestRaidItemHashSet;
 
-        public List<string> TriggerZones;
+        public Il2CppSystem.Collections.Generic.List<string> TriggerZones;
 
         public bool HasEquipmentAndQuestRaidItemHashSet => EquipmentAndQuestRaidItemHashSet != null;
     }

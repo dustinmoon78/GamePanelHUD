@@ -7,8 +7,10 @@ using System.Linq;
 using EFT;
 using EFT.UI;
 using GamePanelHUDCore.Controllers;
+using Il2CppInterop.Runtime;
 using KmyTarkovApi;
 using KmyTarkovUtils;
+using SPTushonka.Reflection.Il2Cpp;
 using UnityEngine;
 using UnityEngine.UI;
 using static KmyTarkovApi.EFTHelpers;
@@ -47,16 +49,18 @@ namespace GamePanelHUDCore.Models
 
         public bool AllHUDSw;
 
-        public readonly GameObject GamePanelHUDPublic =
-            new GameObject("GamePanelHUDPublic", typeof(Canvas), typeof(CanvasScaler));
+        public readonly GameObject GamePanelHUDPublic = new GameObject("GamePanelHUDPublic");
 
         public readonly UpdateManger UpdateManger = new UpdateManger();
 
-        public readonly string ModPath = Path.Combine(BepInEx.Paths.PluginPath, "kmyuhkyuk-GamePanelHUD");
+        //The folder that has core, bundles and localized in it, wherever the mod is installed
+        public readonly string ModPath = Path.GetFullPath(
+            Path.Combine(Path.GetDirectoryName(typeof(HUDCoreModel).Assembly.Location), ".."));
 
         private HUDCoreModel()
         {
-            var canvas = GamePanelHUDPublic.GetComponent<Canvas>();
+            var canvas = GamePanelHUDPublic.AddComponent<Canvas>();
+            GamePanelHUDPublic.AddComponent<CanvasScaler>();
 
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 1;
@@ -92,7 +96,9 @@ namespace GamePanelHUDCore.Models
         {
             var assetBundle = AssetBundleHelper.LoadBundle(GetBundlePath(bundleName));
 
-            var assetDictionary = assetBundle.LoadAllAssets<GameObject>().ToDictionary(x => x.name, x => x);
+            var assetDictionary = assetBundle.LoadAllAssets(Il2CppType.Of<GameObject>())
+                .Select(x => x.TryCast<GameObject>().KeepLoaded())
+                .ToDictionary(x => x.name, x => x);
 
             var initDictionary = initAssetNames.ToDictionary(initAssetName => initAssetName,
                 initAssetName => Object.Instantiate(assetDictionary[initAssetName], GamePanelHUDPublic.transform));

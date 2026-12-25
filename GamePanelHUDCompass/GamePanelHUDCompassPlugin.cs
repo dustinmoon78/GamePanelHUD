@@ -1,33 +1,46 @@
-﻿#if !UNITY_EDITOR
+#if !UNITY_EDITOR
 
 using System;
 using BepInEx;
+using BepInEx.Logging;
+using BepInEx.Unity.IL2CPP;
 using EFT.Airdrop;
 using EFT.Interactive;
+using EFT.InventoryLogic;
 using EFT.SynchronizableObjects;
 using GamePanelHUDCompass.Models;
 using GamePanelHUDCore.Attributes;
 using GamePanelHUDCore.Models;
 using KmyTarkovApi;
 using KmyTarkovUtils;
+using SPTushonka.Reflection.Il2Cpp;
 using UnityEngine;
 using static KmyTarkovApi.EFTHelpers;
 using SettingsModel = GamePanelHUDCompass.Models.SettingsModel;
 
 namespace GamePanelHUDCompass
 {
-    [BepInPlugin("com.kmyuhkyuk.GamePanelHUDCompass", "GamePanelHUDCompass", "3.4.0")]
-    [BepInDependency("com.kmyuhkyuk.GamePanelHUDCore", "3.4.0")]
+    [BepInPlugin("com.kmyuhkyuk.gamepanelhudcompass", "GamePanelHUDCompass", "5.0.0")]
+    [BepInDependency("com.kmyuhkyuk.gamepanelhudcore", ">=5.0.0")]
+    [BepInDependency("com.sptushonka.core", "~5.0.0")]
     [EFTConfigurationPluginAttributes("https://hub.sp-tarkov.com/files/file/652-game-panel-hud", @"localized\compass")]
-    public partial class GamePanelHUDCompassPlugin : BaseUnityPlugin
+    public partial class GamePanelHUDCompassPlugin : BasePlugin
     {
-        private void Awake()
+        /// <summary>静态日志入口——控制器与构建器都是静态方法，需要能打日志</summary>
+        internal static ManualLogSource LogSource;
+
+        public override void Load()
         {
             SettingsModel.Create(Config);
-        }
 
-        private void Start()
-        {
+            LogSource = Log;
+
+            // 区域表拉取跑在后台线程，日志源在这里注入，失败时才能看到原因
+            VisitApi.VisitZoneClient.Log = Log;
+
+            //The bundle contains components of this assembly, Unity only finds them when they are registered before
+            Il2CppInjection.RegisterAll(typeof(GamePanelHUDCompassPlugin).Assembly, Log);
+
             var prefabs = HUDCoreModel.Instance.LoadHUD("gamepanelcompasshud.bundle", "GamePanelCompassHUD");
 
             foreach (var value in prefabs.Init.Values)
@@ -87,7 +100,7 @@ namespace GamePanelHUDCompass
 
             var controller = container.ItemOwner;
 
-            var item = (SearchableItemItemClass)controller.RootItem;
+            var item = (SearchableItem)controller.RootItem;
 
             var staticModel = new StaticModel
             {

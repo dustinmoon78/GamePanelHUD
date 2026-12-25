@@ -1,19 +1,20 @@
-﻿using TMPro;
+using System;
+using GamePanelHUDCore.Models;
+using Il2CppInterop.Runtime.Attributes;
+using Il2CppInterop.Runtime.InteropTypes.Fields;
+using KmyTarkovUtils;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-#if !UNITY_EDITOR
-using KmyTarkovUtils;
-using GamePanelHUDCore.Models;
-
-#endif
 
 namespace GamePanelHUDCompass.Views
 {
-    public class CompassUIView : MonoBehaviour
-#if !UNITY_EDITOR
-        , IUpdate
-#endif
+    public class CompassUIView : MonoBehaviour, KmyTarkovUtils.IUpdate
     {
+        public CompassUIView(IntPtr ptr) : base(ptr)
+        {
+        }
+
         public bool angleHUDSw;
 
         public float angleNum;
@@ -36,39 +37,37 @@ namespace GamePanelHUDCompass.Views
 
         public FontStyles angleStyles;
 
-        [SerializeField] private Image arrow;
+        [Il2CppFieldName(nameof(arrow))] private Il2CppReferenceField<Image> arrow;
 
-        [SerializeField] private RectTransform azimuthsRoot;
+        [Il2CppFieldName(nameof(azimuthsRoot))] private Il2CppReferenceField<RectTransform> azimuthsRoot;
 
-        [SerializeField] private TMP_Text directionValue;
+        [Il2CppFieldName(nameof(directionValue))] private Il2CppReferenceField<TMP_Text> directionValue;
 
-        [SerializeField] private TMP_Text angleValue;
+        [Il2CppFieldName(nameof(angleValue))] private Il2CppReferenceField<TMP_Text> angleValue;
 
-        [SerializeField] private Image azimuths;
+        [Il2CppFieldName(nameof(azimuths))] private Il2CppReferenceField<Image> azimuths;
 
-        [SerializeField] private TMP_Text azimuthsAngle;
+        [Il2CppFieldName(nameof(azimuthsAngle))] private Il2CppReferenceField<TMP_Text> azimuthsAngle;
 
-        [SerializeField] private Image virtualLeftAzimuths;
+        [Il2CppFieldName(nameof(virtualLeftAzimuths))] private Il2CppReferenceField<Image> virtualLeftAzimuths;
 
-        [SerializeField] private TMP_Text virtualLeftAzimuthsAngle;
+        [Il2CppFieldName(nameof(virtualLeftAzimuthsAngle))] private Il2CppReferenceField<TMP_Text> virtualLeftAzimuthsAngle;
 
-        [SerializeField] private Image virtualRightAzimuths;
+        [Il2CppFieldName(nameof(virtualRightAzimuths))] private Il2CppReferenceField<Image> virtualRightAzimuths;
 
-        [SerializeField] private TMP_Text virtualRightAzimuthsAngle;
+        [Il2CppFieldName(nameof(virtualRightAzimuthsAngle))] private Il2CppReferenceField<TMP_Text> virtualRightAzimuthsAngle;
 
         private Transform _anglePanelTransform;
 
         private static readonly int MaskSoftnessX = Shader.PropertyToID("_MaskSoftnessX");
 
-#if !UNITY_EDITOR
-
         private void Awake()
         {
-            azimuthsAngle.fontMaterial.SetFloat(MaskSoftnessX, 100);
-            virtualLeftAzimuthsAngle.fontMaterial.SetFloat(MaskSoftnessX, 100);
-            virtualRightAzimuthsAngle.fontMaterial.SetFloat(MaskSoftnessX, 100);
+            azimuthsAngle.Value.fontMaterial.SetFloat(MaskSoftnessX, 100);
+            virtualLeftAzimuthsAngle.Value.fontMaterial.SetFloat(MaskSoftnessX, 100);
+            virtualRightAzimuthsAngle.Value.fontMaterial.SetFloat(MaskSoftnessX, 100);
 
-            _anglePanelTransform = directionValue.transform.parent;
+            _anglePanelTransform = directionValue.Value.transform.parent;
         }
 
         private void Start()
@@ -88,6 +87,17 @@ namespace GamePanelHUDCompass.Views
 
         public void CustomUpdate()
         {
+            var arrow = this.arrow.Value;
+            var azimuthsRoot = this.azimuthsRoot.Value;
+            var directionValue = this.directionValue.Value;
+            var angleValue = this.angleValue.Value;
+            var azimuths = this.azimuths.Value;
+            var azimuthsAngle = this.azimuthsAngle.Value;
+            var virtualLeftAzimuths = this.virtualLeftAzimuths.Value;
+            var virtualLeftAzimuthsAngle = this.virtualLeftAzimuthsAngle.Value;
+            var virtualRightAzimuths = this.virtualRightAzimuths.Value;
+            var virtualRightAzimuthsAngle = this.virtualRightAzimuthsAngle.Value;
+
             arrow.color = arrowColor;
 
             azimuths.color = azimuthsColor;
@@ -151,7 +161,5 @@ namespace GamePanelHUDCompass.Views
             angleValue.color = angleColor;
             angleValue.text = ((int)angleNum).ToString();
         }
-
-#endif
     }
 }

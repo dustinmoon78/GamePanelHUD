@@ -1,30 +1,32 @@
-﻿#if !UNITY_EDITOR
+#if !UNITY_EDITOR
 
 using BepInEx;
-using EFT.HealthSystem;
+using BepInEx.Unity.IL2CPP;
 using GamePanelHUDCore.Attributes;
 using GamePanelHUDCore.Models;
 using GamePanelHUDHit.Models;
-using HarmonyLib;
 using KmyTarkovUtils;
+using SPTushonka.Reflection.Il2Cpp;
 using UnityEngine;
 using static KmyTarkovApi.EFTHelpers;
 using SettingsModel = GamePanelHUDHit.Models.SettingsModel;
+using EFT.Ballistics;
 
 namespace GamePanelHUDHit
 {
-    [BepInPlugin("com.kmyuhkyuk.GamePanelHUDHit", "GamePanelHUDHit", "3.4.0")]
-    [BepInDependency("com.kmyuhkyuk.GamePanelHUDCore", "3.4.0")]
+    [BepInPlugin("com.kmyuhkyuk.gamepanelhudhit", "GamePanelHUDHit", "5.0.0")]
+    [BepInDependency("com.kmyuhkyuk.gamepanelhudcore", ">=5.0.0")]
+    [BepInDependency("com.sptushonka.core", "~5.0.0")]
     [EFTConfigurationPluginAttributes("https://hub.sp-tarkov.com/files/file/652-game-panel-hud", @"localized\hit")]
-    public partial class GamePanelHUDHitPlugin : BaseUnityPlugin
+    public partial class GamePanelHUDHitPlugin : BasePlugin
     {
-        private void Awake()
+        public override void Load()
         {
             SettingsModel.Create(Config);
-        }
 
-        private void Start()
-        {
+            //The bundle contains components of this assembly, Unity only finds them when they are registered before
+            Il2CppInjection.RegisterAll(typeof(GamePanelHUDHitPlugin).Assembly, Log);
+
             var hudCoreModel = HUDCoreModel.Instance;
 
             foreach (var value in hudCoreModel.LoadHUD("gamepanelhithud.bundle", "GamePanelHitHUD").Init.Values)
@@ -35,15 +37,14 @@ namespace GamePanelHUDHit
             HitHUDModel.Instance.ScreenRect = hudCoreModel.GamePanelHUDPublic.GetComponent<RectTransform>();
 
             _PlayerHelper.ApplyDamageInfo.Add(this, nameof(ApplyDamageInfo));
-            _ArmorComponentHelper.ApplyDamage.Add(this, nameof(ApplyDamage),
-                HarmonyPatchType.ILManipulator);
+            _ArmorComponentHelper.ApplyDamage.Add(this, nameof(ApplyDamage));
 
-            //Coop
+            //Coop, the first one runs when this client is the host, the second one when it isn't
             _PlayerHelper.ObservedCoopApplyShot?.Add(this, nameof(CoopApplyShot));
+            _PlayerHelper.ObservedCoopApplyClientShot?.Add(this, nameof(CoopApplyShot));
         }
 
-        private static void BaseApplyDamageInfo(DamageInfoStruct damageInfo, EBodyPart bodyPartType,
-            IHealthController healthController)
+        private static void BaseApplyDamageInfo(DamageInfo damageInfo, EBodyPart bodyPartType, bool isAlive)
         {
             var armorModel = ArmorModel.Instance;
 
@@ -63,7 +64,7 @@ namespace GamePanelHUDHit
             }
 
             HitModel.Hit hitType;
-            if (healthController.IsAlive)
+            if (isAlive)
             {
                 hitType = hasArmorHit ? HitModel.Hit.HasArmorHit : HitModel.Hit.OnlyHp;
             }

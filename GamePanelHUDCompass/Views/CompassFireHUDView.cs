@@ -1,35 +1,35 @@
-﻿using System;
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using GamePanelHUDCompass.Models;
+using GamePanelHUDCore.Models;
+using Il2CppInterop.Runtime.Attributes;
+using Il2CppInterop.Runtime.InteropTypes.Fields;
+using KmyTarkovUtils;
 using TMPro;
 using UnityEngine;
-#if !UNITY_EDITOR
-using KmyTarkovUtils;
-using GamePanelHUDCore.Models;
-using GamePanelHUDCompass.Models;
 using SettingsModel = GamePanelHUDCompass.Models.SettingsModel;
-
-#endif
 
 namespace GamePanelHUDCompass.Views
 {
-    public class CompassFireHUDView : MonoBehaviour
-#if !UNITY_EDITOR
-        , IUpdate
-#endif
+    public class CompassFireHUDView : MonoBehaviour, KmyTarkovUtils.IUpdate
     {
+        public CompassFireHUDView(IntPtr ptr) : base(ptr)
+        {
+        }
+
         private readonly ConcurrentDictionary<string, CompassFireUIView> _compassFires =
             new ConcurrentDictionary<string, CompassFireUIView>();
 
         private readonly List<string> _removes = new List<string>();
 
-        [SerializeField] private Transform compassFireRoot;
+        [Il2CppFieldName(nameof(compassFireRoot))] private Il2CppReferenceField<Transform> compassFireRoot;
 
-        [SerializeField] private Transform firesRoot;
+        [Il2CppFieldName(nameof(firesRoot))] private Il2CppReferenceField<Transform> firesRoot;
 
-        [SerializeField] private TMP_Text fireLeft;
+        [Il2CppFieldName(nameof(fireLeft))] private Il2CppReferenceField<TMP_Text> fireLeft;
 
-        [SerializeField] private TMP_Text fireRight;
+        [Il2CppFieldName(nameof(fireRight))] private Il2CppReferenceField<TMP_Text> fireRight;
 
         private CanvasGroup _compassFireGroup;
 
@@ -41,16 +41,14 @@ namespace GamePanelHUDCompass.Views
 
         internal static Action<string> Remove;
 
-#if !UNITY_EDITOR
-
         private void Awake()
         {
             _rectTransform = GetComponent<RectTransform>();
 
-            _compassFireGroup = compassFireRoot.GetComponent<CanvasGroup>();
+            _compassFireGroup = compassFireRoot.Value.GetComponent<CanvasGroup>();
 
-            _fireLeftRect = fireLeft.GetComponent<RectTransform>();
-            _fireRightRect = fireRight.GetComponent<RectTransform>();
+            _fireLeftRect = fireLeft.Value.GetComponent<RectTransform>();
+            _fireRightRect = fireRight.Value.GetComponent<RectTransform>();
 
             Remove = RemoveFireUI;
 
@@ -67,6 +65,9 @@ namespace GamePanelHUDCompass.Views
 
         public void CustomUpdate()
         {
+            var fireLeft = this.fireLeft.Value;
+            var fireRight = this.fireRight.Value;
+
             var compassHUDModel = CompassHUDModel.Instance;
             var compassFireHUDModel = CompassFireHUDModel.Instance;
             var settingsModel = SettingsModel.Instance;
@@ -159,6 +160,7 @@ namespace GamePanelHUDCompass.Views
             fireRight.color = rightDirectionColor;
         }
 
+        [HideFromIl2Cpp]
         private void ShowFire(FireModel fireModel)
         {
             var settingsModel = SettingsModel.Instance;
@@ -169,7 +171,7 @@ namespace GamePanelHUDCompass.Views
             {
                 _compassFires.AddOrUpdate(fireModel.Who, key =>
                 {
-                    var fireUI = Instantiate(compassFireHUDModel.FirePrefab, firesRoot)
+                    var fireUI = Instantiate(compassFireHUDModel.FirePrefab, firesRoot.Value)
                         .GetComponent<CompassFireUIView>();
 
                     fireUI.who = fireModel.Who;
@@ -234,7 +236,5 @@ namespace GamePanelHUDCompass.Views
                 _removes.Add(id);
             }
         }
-
-#endif
     }
 }

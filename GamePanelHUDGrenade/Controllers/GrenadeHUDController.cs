@@ -1,23 +1,18 @@
-﻿using System;
-using UnityEngine;
-#if !UNITY_EDITOR
+using System;
+using EFT.InventoryLogic;
 using GamePanelHUDCore.Models;
 using GamePanelHUDGrenade.Models;
-using SettingsModel = GamePanelHUDGrenade.Models.SettingsModel;
-using EFT.InventoryLogic;
 using KmyTarkovApi;
-using KmyTarkovUtils;
-
-#endif
+using UnityEngine;
+using SettingsModel = GamePanelHUDGrenade.Models.SettingsModel;
 
 namespace GamePanelHUDGrenade.Controllers
 {
-    public class GrenadeHUDController : MonoBehaviour
-#if !UNITY_EDITOR
-        , IUpdate
-#endif
+    public class GrenadeHUDController : MonoBehaviour, KmyTarkovUtils.IUpdate
     {
-#if !UNITY_EDITOR
+        public GrenadeHUDController(IntPtr ptr) : base(ptr)
+        {
+        }
 
         private CompoundItem _rig;
 
@@ -86,7 +81,7 @@ namespace GamePanelHUDGrenade.Controllers
                 {
                     foreach (var item in grid.Items)
                     {
-                        if (item is ThrowWeapItemClass throwWeapItem)
+                        if (item is ThrowWeap throwWeapItem)
                         {
                             var throwType = throwWeapItem.ThrowType;
 
@@ -123,7 +118,7 @@ namespace GamePanelHUDGrenade.Controllers
                     // ReSharper disable once LoopCanBeConvertedToQuery
                     foreach (var item in grid.Items)
                     {
-                        if (item is ThrowWeapItemClass)
+                        if (item is ThrowWeap)
                         {
                             frag++;
                         }
@@ -131,7 +126,5 @@ namespace GamePanelHUDGrenade.Controllers
                 }
             }
         }
-
-#endif
     }
 }

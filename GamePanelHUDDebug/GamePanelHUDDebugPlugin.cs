@@ -1,9 +1,9 @@
-﻿using BepInEx;
+using BepInEx;
 
 namespace GamePanelHUDDebug
 {
-    [BepInPlugin("com.kmyuhkyuk.GamePanelHUDDebug", "GamePanelHUDDebug", "3.4.0")]
-    [BepInDependency("com.kmyuhkyuk.GamePanelHUDCore")]
+    [BepInPlugin("com.kmyuhkyuk.gamepanelhuddebug", "GamePanelHUDDebug", "4.0.2")]
+    [BepInDependency("com.kmyuhkyuk.gamepanelhudcore")]
     public class GamePanelHUDDebugPlugin : BaseUnityPlugin
     {
         private void Start()

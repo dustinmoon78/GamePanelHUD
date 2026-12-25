@@ -1,24 +1,23 @@
-﻿using UnityEngine;
-#if !UNITY_EDITOR
-using KmyTarkovUtils;
+using System;
 using GamePanelHUDCore.Models;
 using GamePanelHUDWeapon.Models;
+using Il2CppInterop.Runtime.Attributes;
+using Il2CppInterop.Runtime.InteropTypes.Fields;
+using KmyTarkovUtils;
+using UnityEngine;
 using SettingsModel = GamePanelHUDWeapon.Models.SettingsModel;
-
-#endif
 
 namespace GamePanelHUDWeapon.Views
 {
-    public class WeaponHUDView : MonoBehaviour
-#if !UNITY_EDITOR
-        , IUpdate
-#endif
+    public class WeaponHUDView : MonoBehaviour, KmyTarkovUtils.IUpdate
     {
-        [SerializeField] private WeaponUIView weaponUIView;
+        public WeaponHUDView(IntPtr ptr) : base(ptr)
+        {
+        }
+
+        [Il2CppFieldName(nameof(weaponUIView))] private Il2CppReferenceField<WeaponUIView> weaponUIView;
 
         private RectTransform _rectTransform;
-
-#if !UNITY_EDITOR
 
         private void Awake()
         {
@@ -34,6 +33,8 @@ namespace GamePanelHUDWeapon.Views
 
         public void CustomUpdate()
         {
+            var weaponUIView = this.weaponUIView.Value;
+
             var weaponHUDModel = WeaponHUDModel.Instance;
             var settingsModel = SettingsModel.Instance;
 
@@ -82,9 +83,7 @@ namespace GamePanelHUDWeapon.Views
 
         private void WeaponTrigger()
         {
-            weaponUIView.weaponIsTrigger = true;
+            weaponUIView.Value.weaponIsTrigger = true;
         }
-
-#endif
     }
 }

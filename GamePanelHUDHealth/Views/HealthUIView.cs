@@ -1,21 +1,21 @@
-﻿using System;
+using System;
+using GamePanelHUDCore.Models;
+using GamePanelHUDCore.Utils;
+using Il2CppInterop.Runtime.Attributes;
+using Il2CppInterop.Runtime.InteropTypes.Fields;
+using KmyTarkovUtils;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-#if !UNITY_EDITOR
-using KmyTarkovUtils;
-using GamePanelHUDCore.Models;
-using GamePanelHUDCore.Utils;
-
-#endif
 
 namespace GamePanelHUDHealth.Views
 {
-    public class HealthUIView : MonoBehaviour
-#if !UNITY_EDITOR
-        , IUpdate
-#endif
+    public class HealthUIView : MonoBehaviour, KmyTarkovUtils.IUpdate
     {
+        public HealthUIView(IntPtr ptr) : base(ptr)
+        {
+        }
+
         public bool arrowAnimation;
 
         public bool arrowAnimationReverse;
@@ -58,32 +58,30 @@ namespace GamePanelHUDHealth.Views
 
         public FontStyles maximumStyles;
 
-        [SerializeField] private TMP_Text zerosValue;
+        [Il2CppFieldName(nameof(zerosValue))] private Il2CppReferenceField<TMP_Text> zerosValue;
 
-        [SerializeField] private TMP_Text currentValue;
+        [Il2CppFieldName(nameof(currentValue))] private Il2CppReferenceField<TMP_Text> currentValue;
 
-        [SerializeField] private TMP_Text maxSignValue;
+        [Il2CppFieldName(nameof(maxSignValue))] private Il2CppReferenceField<TMP_Text> maxSignValue;
 
-        [SerializeField] private TMP_Text maxValue;
+        [Il2CppFieldName(nameof(maxValue))] private Il2CppReferenceField<TMP_Text> maxValue;
 
-        [SerializeField] private Image glow;
+        [Il2CppFieldName(nameof(glow))] private Il2CppReferenceField<Image> glow;
 
-        [SerializeField] private TMP_Text buffValue;
+        [Il2CppFieldName(nameof(buffValue))] private Il2CppReferenceField<TMP_Text> buffValue;
 
-        [SerializeField] private Image upBuffArrow;
+        [Il2CppFieldName(nameof(upBuffArrow))] private Il2CppReferenceField<Image> upBuffArrow;
 
-        [SerializeField] private Image downBuffArrow;
+        [Il2CppFieldName(nameof(downBuffArrow))] private Il2CppReferenceField<Image> downBuffArrow;
 
         private Animator _animatorUpBuffArrow;
 
         private Animator _animatorDownBuffArrow;
 
-#if !UNITY_EDITOR
-
         private void Awake()
         {
-            _animatorUpBuffArrow = upBuffArrow.GetComponent<Animator>();
-            _animatorDownBuffArrow = downBuffArrow.GetComponent<Animator>();
+            _animatorUpBuffArrow = upBuffArrow.Value.GetComponent<Animator>();
+            _animatorDownBuffArrow = downBuffArrow.Value.GetComponent<Animator>();
         }
 
         private void Start()
@@ -103,6 +101,15 @@ namespace GamePanelHUDHealth.Views
 
         public void CustomUpdate()
         {
+            var zerosValue = this.zerosValue.Value;
+            var currentValue = this.currentValue.Value;
+            var maxSignValue = this.maxSignValue.Value;
+            var maxValue = this.maxValue.Value;
+            var glow = this.glow.Value;
+            var buffValue = this.buffValue.Value;
+            var upBuffArrow = this.upBuffArrow.Value;
+            var downBuffArrow = this.downBuffArrow.Value;
+
             //Set Current float and color and Style to String
             double currentApprox;
             if (isHealth)
@@ -195,7 +202,5 @@ namespace GamePanelHUDHealth.Views
                 glow.gameObject.SetActive(normalized < warningRate);
             }
         }
-
-#endif
     }
 }

@@ -1,18 +1,18 @@
-﻿using TMPro;
-using UnityEngine;
-#if !UNITY_EDITOR
-using KmyTarkovUtils;
+using System;
 using GamePanelHUDCore.Models;
-
-#endif
+using Il2CppInterop.Runtime.Attributes;
+using Il2CppInterop.Runtime.InteropTypes.Fields;
+using TMPro;
+using UnityEngine;
 
 namespace GamePanelHUDGrenade.Views
 {
-    public class GrenadeUIView : MonoBehaviour
-#if !UNITY_EDITOR
-        , IUpdate
-#endif
+    public class GrenadeUIView : MonoBehaviour, KmyTarkovUtils.IUpdate
     {
+        public GrenadeUIView(IntPtr ptr) : base(ptr)
+        {
+        }
+
         public bool zeroWarning;
 
         public int grenadeAmount;
@@ -23,12 +23,8 @@ namespace GamePanelHUDGrenade.Views
 
         public FontStyles grenadeStyles;
 
-#pragma warning disable CS0649 // Field is never assigned to, and will always have its default value
         // ReSharper disable once InconsistentNaming
-        [SerializeField] private TMP_Text countValue;
-#pragma warning restore CS0649 // Field is never assigned to, and will always have its default value
-
-#if !UNITY_EDITOR
+        [Il2CppFieldName(nameof(countValue))] private Il2CppReferenceField<TMP_Text> countValue;
 
         private void Start()
         {
@@ -47,6 +43,8 @@ namespace GamePanelHUDGrenade.Views
 
         public void CustomUpdate()
         {
+            var countValue = this.countValue.Value;
+
             //Set GrenadeAmount int and color and Style to String
             Color grenadeValueColor;
             if (zeroWarning && grenadeAmount != 0 || !zeroWarning)
@@ -62,7 +60,5 @@ namespace GamePanelHUDGrenade.Views
             countValue.color = grenadeValueColor;
             countValue.text = grenadeAmount.ToString();
         }
-
-#endif
     }
 }

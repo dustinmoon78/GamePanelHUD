@@ -1,20 +1,21 @@
-﻿using UnityEngine;
-#if !UNITY_EDITOR
-using KmyTarkovUtils;
+using System;
 using GamePanelHUDCore.Models;
 using GamePanelHUDHealth.Models;
+using Il2CppInterop.Runtime.Attributes;
+using Il2CppInterop.Runtime.InteropTypes.Fields;
+using KmyTarkovUtils;
+using UnityEngine;
 using SettingsModel = GamePanelHUDHealth.Models.SettingsModel;
-
-#endif
 
 namespace GamePanelHUDHealth.Views
 {
-    public class HealthHUDView : MonoBehaviour
-#if !UNITY_EDITOR
-        , IUpdate
-#endif
+    public class HealthHUDView : MonoBehaviour, KmyTarkovUtils.IUpdate
     {
-        [SerializeField] private HealthUIView overallHealth;
+        public HealthHUDView(IntPtr ptr) : base(ptr)
+        {
+        }
+
+        [Il2CppFieldName(nameof(overallHealth))] private Il2CppReferenceField<HealthUIView> overallHealth;
 
         //[SerializeField] private GamePanelHUDHealthUI poisoning;
 
@@ -22,17 +23,15 @@ namespace GamePanelHUDHealth.Views
 
         //[SerializeField] private GamePanelHUDHealthUI bloodPressure;
 
-        [SerializeField] private HealthUIView energy;
+        [Il2CppFieldName(nameof(energy))] private Il2CppReferenceField<HealthUIView> energy;
 
-        [SerializeField] private HealthUIView hydration;
+        [Il2CppFieldName(nameof(hydration))] private Il2CppReferenceField<HealthUIView> hydration;
 
         //[SerializeField] private GamePanelHUDHealthUI temperature;
 
         //[SerializeField] private GamePanelHUDHealthUI weight;
 
         private RectTransform _rectTransform;
-
-#if !UNITY_EDITOR
 
         private void Awake()
         {
@@ -48,6 +47,10 @@ namespace GamePanelHUDHealth.Views
         {
             var healthHUDModel = HealthHUDModel.Instance;
             var settingsModel = SettingsModel.Instance;
+
+            var overallHealth = this.overallHealth.Value;
+            var hydration = this.hydration.Value;
+            var energy = this.energy.Value;
 
             //Set RectTransform anchoredPosition and sizeDelta and localScale
             _rectTransform.anchoredPosition = settingsModel.KeyAnchoredPosition.Value;
@@ -146,7 +149,5 @@ namespace GamePanelHUDHealth.Views
 
             #endregion
         }
-
-#endif
     }
 }

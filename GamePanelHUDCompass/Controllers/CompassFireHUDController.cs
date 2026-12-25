@@ -1,21 +1,18 @@
-﻿using UnityEngine;
-#if !UNITY_EDITOR
+using System;
+using GamePanelHUDCompass.Models;
+using GamePanelHUDCore.Models;
 using KmyTarkovApi;
 using KmyTarkovUtils;
-using GamePanelHUDCore.Models;
-using GamePanelHUDCompass.Models;
+using UnityEngine;
 using SettingsModel = GamePanelHUDCompass.Models.SettingsModel;
-
-#endif
 
 namespace GamePanelHUDCompass.Controllers
 {
-    public class CompassFireHUDController : MonoBehaviour
-#if !UNITY_EDITOR
-        , IUpdate
-#endif
+    public class CompassFireHUDController : MonoBehaviour, KmyTarkovUtils.IUpdate
     {
-#if !UNITY_EDITOR
+        public CompassFireHUDController(IntPtr ptr) : base(ptr)
+        {
+        }
 
         private void Start()
         {
@@ -41,7 +38,5 @@ namespace GamePanelHUDCompass.Controllers
 
             compassFireHUDModel.CompassFire.PlayerRight = compassHUDModel.CamTransform.right;
         }
-
-#endif
     }
 }

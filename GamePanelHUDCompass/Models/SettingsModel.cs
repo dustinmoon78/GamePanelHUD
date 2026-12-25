@@ -1,4 +1,4 @@
-﻿#if !UNITY_EDITOR
+#if !UNITY_EDITOR
 
 using System.Diagnostics.CodeAnalysis;
 using BepInEx.Configuration;
@@ -36,6 +36,17 @@ namespace GamePanelHUDCompass.Models
         public readonly ConfigEntry<bool> KeyConditionPlaceBeacon;
         public readonly ConfigEntry<bool> KeyConditionVisitPlace;
         public readonly ConfigEntry<bool> KeyConditionInZone;
+
+        /// <summary>VisitAPI 剧情区域标记（需装 com.sora.visitapi，否则整项静默不显示）</summary>
+        public readonly ConfigEntry<bool> KeyVisitZone;
+
+        /// <summary>
+        /// 可见提示的语言：Both（默认，中英并排）/ 中文 / English。
+        ///
+        /// 不跟游戏 locale：EFT 4.1 没有中文 locale，中文玩家靠汉化 mod 覆盖 en 文本，
+        /// locale 仍是 en，按 locale 判等于中文提示对他们无效。
+        /// </summary>
+        public readonly ConfigEntry<string> KeyNoticeLanguage;
 
         public readonly ConfigEntry<Vector2> KeyAnchoredPosition;
         public readonly ConfigEntry<Vector2> KeySizeDelta;
@@ -138,6 +149,18 @@ namespace GamePanelHUDCompass.Models
             KeyConditionPlaceBeacon = configFile.Bind<bool>(questSettings, "PlaceBeacon", true);
             KeyConditionVisitPlace = configFile.Bind<bool>(questSettings, "VisitPlace", true);
             KeyConditionInZone = configFile.Bind<bool>(questSettings, "InZone", true);
+
+            // 描述用英文键，与本项目其它条目一致：中文译文在 localized/compass/zh.json，
+            // 英文原样在 en.json。直接写中文会让英文玩家在 F12 看到中文提示。
+            KeyVisitZone = configFile.Bind<bool>(questSettings, "VisitZone (VisitAPI)",
+                true, "Show story quest locations (requires VisitAPI)");
+
+            KeyNoticeLanguage = configFile.Bind<string>(questSettings, "Notice language",
+                CompassLang.ModeBoth,
+                new ConfigDescription(
+                    "Language of the on-screen compass notices. Both = Chinese and English side by side, Chinese, English.",
+                    new AcceptableValueList<string>(CompassLang.ModeBoth, CompassLang.ModeChinese,
+                        CompassLang.ModeEnglish)));
 
             KeyAnchoredPosition =
                 configFile.Bind<Vector2>(positionScaleSettings, "Anchored Position", Vector2.zero);

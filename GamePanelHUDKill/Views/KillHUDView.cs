@@ -1,24 +1,24 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using UnityEngine;
-#if !UNITY_EDITOR
 using EFT;
-using KmyTarkovUtils;
-using static KmyTarkovApi.EFTHelpers;
 using GamePanelHUDCore.Models;
 using GamePanelHUDKill.Models;
+using Il2CppInterop.Runtime.Attributes;
+using Il2CppInterop.Runtime.InteropTypes.Fields;
+using KmyTarkovUtils;
+using UnityEngine;
+using static KmyTarkovApi.EFTHelpers;
 using SettingsModel = GamePanelHUDKill.Models.SettingsModel;
-
-#endif
 
 namespace GamePanelHUDKill.Views
 {
-    public class KillHUDView : MonoBehaviour
-#if !UNITY_EDITOR
-        , IUpdate
-#endif
+    public class KillHUDView : MonoBehaviour, KmyTarkovUtils.IUpdate
     {
+        public KillHUDView(IntPtr ptr) : base(ptr)
+        {
+        }
+
         private int _currentHasInfo;
 
         private int _waitInfo;
@@ -27,11 +27,11 @@ namespace GamePanelHUDKill.Views
 
         private KillUIView _previous;
 
-        [SerializeField] private Transform killsRoot;
+        [Il2CppFieldName(nameof(killsRoot))] private Il2CppReferenceField<Transform> killsRoot;
 
         private Transform _testKillsRoot;
 
-        [SerializeField] private ExpUIView expUIView;
+        [Il2CppFieldName(nameof(expUIView))] private Il2CppReferenceField<ExpUIView> expUIView;
 
         private ExpUIView _testExpUIView;
 
@@ -53,10 +53,11 @@ namespace GamePanelHUDKill.Views
 
         internal static Action HasWaitInfoMinus;
 
-#if !UNITY_EDITOR
-
         private void Awake()
         {
+            var killsRoot = this.killsRoot.Value;
+            var expUIView = this.expUIView.Value;
+
             _testKillsRoot = Instantiate(killsRoot.gameObject, killsRoot.transform.parent).transform;
             _testKillsRect = _testKillsRoot.GetComponent<RectTransform>();
 
@@ -84,6 +85,8 @@ namespace GamePanelHUDKill.Views
 
         public void CustomUpdate()
         {
+            var expUIView = this.expUIView.Value;
+
             var killHUDModel = KillHUDModel.Instance;
             var settingsModel = SettingsModel.Instance;
 
@@ -136,13 +139,14 @@ namespace GamePanelHUDKill.Views
             #endregion
         }
 
+        [HideFromIl2Cpp]
         private void ShowKill(KillModel killModel)
         {
             var settingsModel = SettingsModel.Instance;
 
-            var killRoot = killModel.IsTest ? _testKillsRoot : killsRoot;
+            var killRoot = killModel.IsTest ? _testKillsRoot : killsRoot.Value;
 
-            var expRoot = killModel.IsTest ? _testExpUIView : expUIView;
+            var expRoot = killModel.IsTest ? _testExpUIView : expUIView.Value;
 
             var baseExp = _ExperienceHelper.GetBaseExp(killModel.Exp, killModel.Side, killModel.Role,
                 killModel.ScavKillExpPenalty, killModel.HasMarkOfUnknown, killModel.IsAI);
@@ -426,10 +430,8 @@ namespace GamePanelHUDKill.Views
             if (_waitInfo != 0)
                 return;
 
-            expUIView.XpComplete();
+            expUIView.Value.XpComplete();
             _testExpUIView.XpComplete();
         }
-
-#endif
     }
 }

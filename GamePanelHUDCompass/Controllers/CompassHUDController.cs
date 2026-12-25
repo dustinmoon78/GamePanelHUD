@@ -1,22 +1,19 @@
-﻿using UnityEngine;
-#if !UNITY_EDITOR
+using System;
 using System.Collections;
+using GamePanelHUDCompass.Models;
+using GamePanelHUDCore.Models;
 using KmyTarkovApi;
 using KmyTarkovUtils;
-using GamePanelHUDCore.Models;
-using GamePanelHUDCompass.Models;
+using UnityEngine;
 using SettingsModel = GamePanelHUDCompass.Models.SettingsModel;
-
-#endif
 
 namespace GamePanelHUDCompass.Controllers
 {
-    public class CompassHUDController : MonoBehaviour
-#if !UNITY_EDITOR
-        , IUpdate
-#endif
+    public class CompassHUDController : MonoBehaviour, KmyTarkovUtils.IUpdate
     {
-#if !UNITY_EDITOR
+        public CompassHUDController(IntPtr ptr) : base(ptr)
+        {
+        }
 
         private Coroutine _compassStateCoroutine;
 
@@ -88,7 +85,5 @@ namespace GamePanelHUDCompass.Controllers
 
             return num + 360;
         }
-
-#endif
     }
 }

@@ -1,47 +1,38 @@
-﻿using UnityEngine;
-#if !UNITY_EDITOR
+using System;
 using EFT;
 using EFT.InventoryLogic;
-using KmyTarkovApi;
-using KmyTarkovUtils;
-using static KmyTarkovApi.EFTHelpers;
 using GamePanelHUDCore.Models;
 using GamePanelHUDCore.Utils;
 using GamePanelHUDWeapon.Models;
+using KmyTarkovApi;
+using KmyTarkovUtils;
+using UnityEngine;
+using static KmyTarkovApi.EFTHelpers;
 using SettingsModel = GamePanelHUDWeapon.Models.SettingsModel;
-
-#endif
 
 namespace GamePanelHUDWeapon.Controllers
 {
-    public class WeaponHUDController : MonoBehaviour
-#if !UNITY_EDITOR
-        , IUpdate
-#endif
+    public class WeaponHUDController : MonoBehaviour, KmyTarkovUtils.IUpdate
     {
-#if !UNITY_EDITOR
+        public WeaponHUDController(IntPtr ptr) : base(ptr)
+        {
+        }
 
         private Weapon _currentWeapon;
 
         private Weapon _oldWeapon;
 
-#endif
+        private Launcher _currentLauncher;
 
-        private LauncherItemClass _currentLauncher;
+        private Magazine _currentMag;
 
-        private MagazineItemClass _currentMag;
-
-        private MagazineItemClass _oldMag;
+        private Magazine _oldMag;
 
         private Animator _animatorWeapon;
 
         private Animator _animatorLauncher;
 
-#if !UNITY_EDITOR
-
         private Player.FirearmController _currentFirearmController;
-
-#endif
 
         private bool _allReloadBool;
 
@@ -50,8 +41,6 @@ namespace GamePanelHUDWeapon.Controllers
         private bool _magCacheBool = true;
 
         private bool _launcherCacheBool;
-
-#if !UNITY_EDITOR
 
         private void Start()
         {
@@ -74,10 +63,16 @@ namespace GamePanelHUDWeapon.Controllers
             if (!hasPlayer)
                 return;
 
-            reflectionModel.RefAmmoCount
-                .GetValue(_EftBattleUIScreenHelper.AmmoCountPanel)
-                .gameObject
-                .SetActive(!settingsModel.KeyHideGameAmmoPanel.Value);
+            //The player exists before the battle screen is shown for the first time
+            var ammoCountPanel = _EftBattleUIScreenHelper.AmmoCountPanel;
+
+            if (ammoCountPanel != null)
+            {
+                reflectionModel.RefAmmoCount
+                    .GetValue(ammoCountPanel)
+                    .gameObject
+                    .SetActive(!settingsModel.KeyHideGameAmmoPanel.Value);
+            }
 
             _currentFirearmController = EFTGlobal.FirearmController;
 
@@ -133,7 +128,8 @@ namespace GamePanelHUDWeapon.Controllers
 
             var currentAnimator = launcherActive ? _animatorLauncher : _animatorWeapon;
 
-            var currentState = currentAnimator.GetCurrentAnimatorStateInfo(1).fullPathHash;
+            //5.0 removed the empty Base Layer, so Hands is layer 0 now
+            var currentState = currentAnimator.GetCurrentAnimatorStateInfo(0).fullPathHash;
 
             weaponHUDModel.Weapon.WeaponNameAlways = settingsModel.KeyWeaponNameAlways.Value ||
                                                      currentState == 1355507738 &&
@@ -335,7 +331,5 @@ namespace GamePanelHUDWeapon.Controllers
                 }
             }
         }
-
-#endif
     }
 }

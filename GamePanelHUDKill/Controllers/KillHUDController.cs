@@ -1,20 +1,17 @@
-﻿using UnityEngine;
-#if !UNITY_EDITOR
-using KmyTarkovUtils;
+using System;
 using GamePanelHUDCore.Models;
 using GamePanelHUDKill.Models;
+using KmyTarkovUtils;
+using UnityEngine;
 using SettingsModel = GamePanelHUDKill.Models.SettingsModel;
-
-#endif
 
 namespace GamePanelHUDKill.Controllers
 {
-    public class KillHUDController : MonoBehaviour
-#if !UNITY_EDITOR
-        , IUpdate
-#endif
+    public class KillHUDController : MonoBehaviour, KmyTarkovUtils.IUpdate
     {
-#if !UNITY_EDITOR
+        public KillHUDController(IntPtr ptr) : base(ptr)
+        {
+        }
 
         private void Start()
         {
@@ -38,7 +35,5 @@ namespace GamePanelHUDKill.Controllers
                 killHUDModel.KillCount = 0;
             }
         }
-
-#endif
     }
 }

@@ -1,22 +1,19 @@
-﻿using UnityEngine;
-#if !UNITY_EDITOR
-using KmyTarkovApi;
+using System;
 using GamePanelHUDCore.Models;
 using GamePanelHUDHealth.Models;
-using SettingsModel = GamePanelHUDHealth.Models.SettingsModel;
+using KmyTarkovApi;
 using KmyTarkovUtils;
+using UnityEngine;
 using static KmyTarkovApi.EFTHelpers;
-
-#endif
+using SettingsModel = GamePanelHUDHealth.Models.SettingsModel;
 
 namespace GamePanelHUDHealth.Controllers
 {
-    public class HealthHUDController : MonoBehaviour
-#if !UNITY_EDITOR
-        , IUpdate
-#endif
+    public class HealthHUDController : MonoBehaviour, KmyTarkovUtils.IUpdate
     {
-#if !UNITY_EDITOR
+        public HealthHUDController(IntPtr ptr) : base(ptr)
+        {
+        }
 
         private void Start()
         {
@@ -71,7 +68,5 @@ namespace GamePanelHUDHealth.Controllers
             health.HydrationRate = healthController.HydrationRate;
             health.EnergyRate = healthController.EnergyRate;
         }
-
-#endif
     }
 }

@@ -1,20 +1,17 @@
-﻿using UnityEngine;
-#if !UNITY_EDITOR
-using KmyTarkovUtils;
+using System;
 using GamePanelHUDCore.Models;
 using GamePanelHUDHit.Models;
+using KmyTarkovUtils;
+using UnityEngine;
 using SettingsModel = GamePanelHUDHit.Models.SettingsModel;
-
-#endif
 
 namespace GamePanelHUDHit.Controllers
 {
-    public class HitHUDController : MonoBehaviour
-#if !UNITY_EDITOR
-        , IUpdate
-#endif
+    public class HitHUDController : MonoBehaviour, KmyTarkovUtils.IUpdate
     {
-#if !UNITY_EDITOR
+        public HitHUDController(IntPtr ptr) : base(ptr)
+        {
+        }
 
         private void Start()
         {
@@ -36,7 +33,5 @@ namespace GamePanelHUDHit.Controllers
                 ArmorModel.Instance.Reset();
             }
         }
-
-#endif
     }
 }

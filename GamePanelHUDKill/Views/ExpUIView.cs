@@ -1,19 +1,20 @@
-﻿using TMPro;
-using UnityEngine;
-#if !UNITY_EDITOR
-using KmyTarkovUtils;
+using System;
 using GamePanelHUDCore.Models;
 using GamePanelHUDCore.Utils;
-
-#endif
+using Il2CppInterop.Runtime.Attributes;
+using Il2CppInterop.Runtime.InteropTypes.Fields;
+using KmyTarkovUtils;
+using TMPro;
+using UnityEngine;
 
 namespace GamePanelHUDKill.Views
 {
-    public class ExpUIView : MonoBehaviour
-#if !UNITY_EDITOR
-        , IUpdate
-#endif
+    public class ExpUIView : MonoBehaviour, KmyTarkovUtils.IUpdate
     {
+        public ExpUIView(IntPtr ptr) : base(ptr)
+        {
+        }
+
         public bool active;
 
         public int xp;
@@ -26,21 +27,15 @@ namespace GamePanelHUDKill.Views
 
         public FontStyles xpStyles;
 
-#if !UNITY_EDITOR
-
         public bool IsAnim => !IsPassive && !IsClear;
 
         private bool IsPassive => _animatorExpUI.GetCurrentAnimatorStateInfo(0).shortNameHash == AnimatorHash.Passive;
 
         private bool IsClear => _animatorExpUI.GetCurrentAnimatorStateInfo(0).shortNameHash == AnimatorHash.Clear;
 
-#endif
-
-        [SerializeField] private TMP_Text xpValue;
+        [Il2CppFieldName(nameof(xpValue))] private Il2CppReferenceField<TMP_Text> xpValue;
 
         private Animator _animatorExpUI;
-
-#if !UNITY_EDITOR
 
         private void Awake()
         {
@@ -62,6 +57,8 @@ namespace GamePanelHUDKill.Views
             xp += waitXp;
 
             waitXp = 0;
+
+            var xpValue = this.xpValue.Value;
 
             xpValue.fontStyle = xpStyles;
             xpValue.color = xpColor;
@@ -92,8 +89,6 @@ namespace GamePanelHUDKill.Views
         {
             _animatorExpUI.SetTrigger(AnimatorHash.Complete);
         }
-
-#endif
 
         // ReSharper disable once UnusedMember.Local
         private void ClearXp()

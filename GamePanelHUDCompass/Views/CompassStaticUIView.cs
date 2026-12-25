@@ -1,26 +1,22 @@
-﻿using System;
+using System;
+using GamePanelHUDCompass.Models;
+using GamePanelHUDCore.Models;
+using Il2CppInterop.Runtime.Attributes;
+using Il2CppInterop.Runtime.InteropTypes.Fields;
+using KmyTarkovUtils;
 using UnityEngine;
 using UnityEngine.UI;
-#if !UNITY_EDITOR
-using KmyTarkovUtils;
-using GamePanelHUDCore.Models;
-using GamePanelHUDCompass.Models;
 using SettingsModel = GamePanelHUDCompass.Models.SettingsModel;
-
-#endif
 
 namespace GamePanelHUDCompass.Views
 {
-    public class CompassStaticUIView : MonoBehaviour
-#if !UNITY_EDITOR
-        , IUpdate
-#endif
+    public class CompassStaticUIView : MonoBehaviour, KmyTarkovUtils.IUpdate
     {
-#if !UNITY_EDITOR
+        public CompassStaticUIView(IntPtr ptr) : base(ptr)
+        {
+        }
 
         internal StaticModel.Type InfoType;
-
-#endif
 
         public bool Work { get; private set; }
 
@@ -44,15 +40,21 @@ namespace GamePanelHUDCompass.Views
 
         public string zoneId;
 
+        /// <summary>直接给的显示名，非空时压过 nameKey 的本地化结果</summary>
+        public string nameText;
+
+        /// <summary>直接给的描述，非空时压过 descriptionKey 的本地化结果</summary>
+        public string descriptionText;
+
         public bool isNotNecessary;
 
         public Func<bool>[] Requirements;
 
-        [SerializeField] private Image real;
+        [Il2CppFieldName(nameof(real))] private Il2CppReferenceField<Image> real;
 
-        [SerializeField] private Image virtualLeft;
+        [Il2CppFieldName(nameof(virtualLeft))] private Il2CppReferenceField<Image> virtualLeft;
 
-        [SerializeField] private Image virtualRight;
+        [Il2CppFieldName(nameof(virtualRight))] private Il2CppReferenceField<Image> virtualRight;
 
         private Sprite _icon;
 
@@ -74,17 +76,15 @@ namespace GamePanelHUDCompass.Views
 
         private float IconXRight => IconX + 8 * 360;
 
-#if !UNITY_EDITOR
-
         private void Awake()
         {
             _canvasGroup = GetComponent<CanvasGroup>();
 
             _rectTransform = GetComponent<RectTransform>();
 
-            _realRect = real.GetComponent<RectTransform>();
-            _virtualLeftRect = virtualLeft.GetComponent<RectTransform>();
-            _virtualRightRect = virtualRight.GetComponent<RectTransform>();
+            _realRect = real.Value.GetComponent<RectTransform>();
+            _virtualLeftRect = virtualLeft.Value.GetComponent<RectTransform>();
+            _virtualRightRect = virtualRight.Value.GetComponent<RectTransform>();
         }
 
         private void Start()
@@ -103,6 +103,7 @@ namespace GamePanelHUDCompass.Views
                 case StaticModel.Type.ConditionFindItem:
                 case StaticModel.Type.ConditionVisitPlace:
                 case StaticModel.Type.ConditionInZone:
+                case StaticModel.Type.VisitZone:
                     SetSizeDelta(new Vector2(32, 32));
                     break;
                 default:
@@ -187,6 +188,17 @@ namespace GamePanelHUDCompass.Views
                     break;
                 case StaticModel.Type.ConditionVisitPlace:
                     if (settingsModel.KeyConditionVisitPlace.Value)
+                    {
+                        Other();
+                    }
+                    else
+                    {
+                        Enabled(false);
+                    }
+
+                    break;
+                case StaticModel.Type.VisitZone:
+                    if (settingsModel.KeyVisitZone.Value)
                     {
                         Other();
                     }
@@ -341,9 +353,9 @@ namespace GamePanelHUDCompass.Views
         {
             _icon = sprite;
 
-            real.sprite = _icon;
-            virtualLeft.sprite = _icon;
-            virtualRight.sprite = _icon;
+            real.Value.sprite = _icon;
+            virtualLeft.Value.sprite = _icon;
+            virtualRight.Value.sprite = _icon;
         }
 
         private void Enabled(bool sw)
@@ -361,9 +373,9 @@ namespace GamePanelHUDCompass.Views
 
         private void SetNativeSize()
         {
-            real.SetNativeSize();
-            virtualLeft.SetNativeSize();
-            virtualRight.SetNativeSize();
+            real.Value.SetNativeSize();
+            virtualLeft.Value.SetNativeSize();
+            virtualRight.Value.SetNativeSize();
         }
 
         public void Destroy()
@@ -371,7 +383,5 @@ namespace GamePanelHUDCompass.Views
             HUDCoreModel.Instance.UpdateManger.Remove(this);
             Destroy(gameObject);
         }
-
-#endif
     }
 }

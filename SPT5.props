@@ -1,0 +1,84 @@
+<Project>
+  <!--
+    Shared settings of the seven shipped projects. Imported explicitly instead of being named
+    Directory.Build.props, because Build/, GamePanelHUDMap/ and GamePanelHUDDebug/ are legacy net472 projects that
+    must not pick it up.
+
+    SPTPath is the SPT 5.0 install to compile against. Start the game once first: BepInEx\interop is generated then.
+      dotnet build GamePanelHUD.sln -c Release -p:SPTPath="C:\SPT"
+
+    KmyTarkovApi 3.0.0 is taken from that install. If it isn't installed there, from the build output of a
+    KmyTarkovApi checkout next to this repository. KmyTarkovApiPath names another folder that has its DLLs.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Library</OutputType>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <DebugType>portable</DebugType>
+
+    <!--
+      All seven projects build into one folder that is laid out like the installed mod. Package/Package.csproj zips
+      it as it is, so nothing else may end up in there: the .pdb files stay in obj\.
+    -->
+    <PluginsOutputDir>$(MSBuildThisFileDirectory)bin\$(Configuration)\BepInEx\plugins\GamePanelHUD\</PluginsOutputDir>
+    <OutputPath>$(PluginsOutputDir)</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <CopyOutputSymbolsToOutputDirectory>false</CopyOutputSymbolsToOutputDirectory>
+
+    <!-- CS0649: the Il2CppReferenceField fields are assigned by the il2cpp class injector -->
+    <NoWarn>$(NoWarn);CS0649</NoWarn>
+
+    <SPTPath Condition="'$(SPTPath)' == ''">$(MSBuildThisFileDirectory)..\..\SPT 5</SPTPath>
+    <BepInExPath>$(SPTPath)\BepInEx</BepInExPath>
+
+    <KmyTarkovApiPath Condition="'$(KmyTarkovApiPath)' == '' And Exists('$(BepInExPath)\plugins\kmyuhkyuk-KmyTarkovApi\KmyTarkovApi.dll')">$(BepInExPath)\plugins\kmyuhkyuk-KmyTarkovApi</KmyTarkovApiPath>
+    <KmyTarkovApiRepo>$(MSBuildThisFileDirectory)..\KmyTarkovApi</KmyTarkovApiRepo>
+
+    <!-- SPT's IL2CPP analyzer (SPT0xxx warnings). Optional: the build works without it. -->
+    <Il2CppAnalyzerDir Condition="'$(Il2CppAnalyzerDir)' == ''">$(NuGetPackageRoot)sptushonka.analyzers.il2cpp\1.3.5.1-48982.7\analyzers\dotnet\cs</Il2CppAnalyzerDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="$(BepInExPath)\core\BepInEx.Core.dll" Private="false" />
+    <Reference Include="$(BepInExPath)\core\BepInEx.Unity.Common.dll" Private="false" />
+    <Reference Include="$(BepInExPath)\core\BepInEx.Unity.IL2CPP.dll" Private="false" />
+    <Reference Include="$(BepInExPath)\core\0Harmony.dll" Private="false" />
+    <Reference Include="$(BepInExPath)\core\Il2CppInterop.Common.dll" Private="false" />
+    <Reference Include="$(BepInExPath)\core\Il2CppInterop.Runtime.dll" Private="false" />
+    <Reference Include="$(BepInExPath)\core\SemanticVersioning.dll" Private="false" />
+    <Reference Include="$(BepInExPath)\plugins\sptushonka\SPTushonka.Reflection.dll" Private="false" />
+    <!-- Newtonsoft.Json is the game's IL2CPP copy, it can't serialize .NET objects. Use System.Text.Json. -->
+    <Reference Include="$(BepInExPath)\interop\*.dll" Exclude="$(BepInExPath)\interop\__Generated.dll;$(BepInExPath)\interop\Newtonsoft.Json.dll" Private="false" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(KmyTarkovApiPath)' != ''">
+    <KmyTarkovApiAssembly Include="$(KmyTarkovApiPath)\KmyTarkovApi.dll" />
+    <KmyTarkovApiAssembly Include="$(KmyTarkovApiPath)\KmyTarkovReflection.dll" />
+    <KmyTarkovApiAssembly Include="$(KmyTarkovApiPath)\KmyTarkovUtils.dll" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(KmyTarkovApiPath)' == ''">
+    <KmyTarkovApiAssembly Include="$(KmyTarkovApiRepo)\KmyTarkovApi\bin\Release\KmyTarkovApi.dll" />
+    <KmyTarkovApiAssembly Include="$(KmyTarkovApiRepo)\KmyTarkovReflection\bin\Release\KmyTarkovReflection.dll" />
+    <KmyTarkovApiAssembly Include="$(KmyTarkovApiRepo)\KmyTarkovUtils\bin\Release\KmyTarkovUtils.dll" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="@(KmyTarkovApiAssembly)" Private="false" />
+  </ItemGroup>
+
+  <ItemGroup Condition="Exists('$(Il2CppAnalyzerDir)')">
+    <Analyzer Include="$(Il2CppAnalyzerDir)\*.dll" />
+  </ItemGroup>
+
+  <Target Name="CheckReferencePaths" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(BepInExPath)\interop\Assembly-CSharp.dll')"
+           Text="No SPT 5.0 interop assemblies in '$(BepInExPath)\interop'. Pass -p:SPTPath=&lt;SPT 5.0 folder&gt; and start the game once, so BepInEx generates them." />
+    <Error Condition="!Exists('%(KmyTarkovApiAssembly.FullPath)')"
+           Text="'%(KmyTarkovApiAssembly.FullPath)' is missing. Install KmyTarkovApi 3.0.0 in the SPT folder, build it in '$(KmyTarkovApiRepo)', or pass -p:KmyTarkovApiPath=&lt;folder with its DLLs&gt;." />
+  </Target>
+</Project>
